@@ -61,7 +61,7 @@ export function ensureConfigTranslations(
 
 /** Selector kinds whose fallback is a comma separated text field. */
 const LIST_KINDS = ["entity"];
-const TEXT_KINDS = ["icon", "text"];
+const TEXT_KINDS = ["icon", "text", "language", "tts_voice"];
 
 export class LaeutwerkField extends LitElement {
   @property({ attribute: false }) public hass?: HomeAssistant;
@@ -70,6 +70,7 @@ export class LaeutwerkField extends LitElement {
   @property({ attribute: false }) public selector: Record<string, unknown> = {};
   @property({ attribute: false }) public value: unknown;
   @property() public label = "";
+  @property({ attribute: false }) public context?: Record<string, unknown>;
   /** Colour fields: colour offered by "choose a colour" (#rrggbb). */
   @property({ attribute: false }) public suggest = "";
   /** Colour fields: keyword colours offered in the popup. */
@@ -206,6 +207,7 @@ export class LaeutwerkField extends LitElement {
       return html`<ha-selector
         .hass=${this.hass}
         .selector=${this.selector}
+        .context=${this.context}
         .value=${this.value}
         .label=${this.label}
         .required=${false}

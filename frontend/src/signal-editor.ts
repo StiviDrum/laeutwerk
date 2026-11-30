@@ -11,6 +11,8 @@ import {
   availableVariables,
   withSendOn,
   columnNames,
+  clearIncompatibleVoice,
+  lookupLanguage,
   defaultSignal,
   renderTemplate,
 } from "./format";
@@ -54,6 +56,9 @@ export class LaeutwerkSignalEditor extends LitElement {
   /** Colours of the next matches (#rrggbb) – shown for "colour from column". */
   @property({ attribute: false }) public swatches: string[] = [];
   @state() private _yaml = false;
+  @state() private _ttsLangs?: string[];
+  @state() private _ttsVoices?: string[];
+  private _ttsKey = "";
   @state() private _yamlError?: string;
   @state() private _testState?: string;
   /** Persons with their phones (laeutwerk/persons), loaded once. */
@@ -127,6 +132,52 @@ export class LaeutwerkSignalEditor extends LitElement {
       if (value === undefined || value === "") delete next[key];
     }
     this._sig = next;
+  }
+
+  private _engineId(): string | undefined {
+    const s = this._sig;
+    return s.tts || Object.keys(this.hass?.states ?? {}).find((id) => id.startsWith("tts."));
+  }
+
+  /** Load languages/voices of the engine; clear a voice/language it does not know. */
+  private async _loadTts(): Promise<void> {
+    const hass = this.hass;
+    const engine = this._engineId();
+    const s = this._sig;
+    if (!hass || !engine || s?.type !== "announce") return;
+    const key = `${engine}|${s.language ?? ""}`;
+    if (key === this._ttsKey) return;
+    this._ttsKey = key;
+    try {
+      const info = await hass.callWS<{ provider?: { supported_languages?: string[] } }>({
+        type: "tts/engine/get",
+        engine_id: engine,
+      });
+      const langs = info.provider?.supported_languages ?? [];
+      const lookup = lookupLanguage(s.language, hass.locale?.language ?? hass.language, langs);
+      let voices: string[] = [];
+      if (lookup) {
+        const res = await hass.callWS<{ voices?: { voice_id: string }[] | null }>({
+          type: "tts/engine/voices",
+          engine_id: engine,
+          language: lookup,
+        });
+        voices = (res.voices ?? []).map((v) => v.voice_id);
+      }
+      this._ttsLangs = langs;
+      this._ttsVoices = voices;
+      const fixed = clearIncompatibleVoice(this._sig, langs, voices);
+      if (fixed.language !== this._sig.language || fixed.voice !== this._sig.voice)
+        this._set(fixed);
+    } catch {
+      this._ttsLangs = undefined;
+      this._ttsVoices = undefined;
+    }
+  }
+
+  protected updated(changed: PropertyValues): void {
+    if (this._sig?.type === "announce" && (changed.has("_sig") || changed.has("hass")))
+      void this._loadTts();
   }
 
   private _emit(name: "apply" | "cancel" | "delete"): void {
@@ -320,7 +371,8 @@ export class LaeutwerkSignalEditor extends LitElement {
     if (s.type === "notify")
       return [this._recipientsSummary(), s.title].filter(Boolean).join(" · ");
     if (s.type === "light_signal") return names(s.entities);
-    if (s.type === "announce") return names(s.players);
+    if (s.type === "announce")
+      return [names(s.players), s.voice?.split(".").pop()].filter(Boolean).join(" · ");
     const count = list(s.actions).length;
     return count ? this._l.t("sum_actions", { n: count }) : "";
   }
@@ -731,6 +783,40 @@ export class LaeutwerkSignalEditor extends LitElement {
             this._set({ tts: e.detail.value || undefined })}
         ></laeutwerk-field>
       </div>
+      ${
+        this._ttsLangs?.length
+          ? html`<laeutwerk-field
+              .hass=${this.hass}
+              .localize=${l}
+              .label=${l.t("tts_language")}
+              .selector=${{ language: { languages: this._ttsLangs, no_sort: true } }}
+              .value=${s.language ?? ""}
+              @value-changed=${(e: CustomEvent<{ value: string }>) =>
+                this._set({ language: e.detail.value || undefined, voice: undefined })}
+            ></laeutwerk-field>`
+          : nothing
+      }
+      ${
+        this._ttsVoices?.length
+          ? html`<laeutwerk-field
+              .hass=${this.hass}
+              .localize=${l}
+              .label=${l.t("tts_voice")}
+              .selector=${{ tts_voice: {} }}
+              .context=${{
+                engineId: this._engineId(),
+                language: lookupLanguage(
+                  s.language,
+                  this.hass?.locale?.language ?? this.hass?.language,
+                  this._ttsLangs ?? [],
+                ),
+              }}
+              .value=${s.voice ?? ""}
+              @value-changed=${(e: CustomEvent<{ value: string }>) =>
+                this._set({ voice: e.detail.value || undefined })}
+            ></laeutwerk-field>`
+          : nothing
+      }
       ${this._text("text", l.t("spoken_text"), true)}
     `;
   }

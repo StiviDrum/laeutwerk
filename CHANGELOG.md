@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.12.0-beta.7] - 2026-11-30 (beta)
+
+### Added
+- Announcement signals: choose language and voice with Home Assistant's own
+  pickers (languages and voices of the chosen TTS engine).
+
 ## [0.12.0-beta.6] - 2026-11-28 (beta)
 
 ### Added

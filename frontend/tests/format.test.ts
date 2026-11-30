@@ -713,3 +713,27 @@ describe("liveHeadline", () => {
     expect(liveHeadline(rule, { ...rem, reminded_at: null }, now, "de")).toBe("Alt!");
   });
 });
+
+import { clearIncompatibleVoice, lookupLanguage } from "../src/format";
+describe("tts language/voice", () => {
+  it("clears incompatible language and voice", () => {
+    expect(clearIncompatibleVoice({ language: "fr", voice: "a" }, ["de", "en"], ["b"])).toEqual({
+      language: undefined,
+      voice: undefined,
+    });
+    expect(clearIncompatibleVoice({ language: "de", voice: "a" }, ["de"], ["a"])).toEqual({
+      language: "de",
+      voice: "a",
+    });
+  });
+  it("keeps language and voice when the engine lists nothing", () => {
+    expect(clearIncompatibleVoice({ language: "de-DE", voice: "Katja" }, [], [])).toEqual({
+      language: "de-DE",
+      voice: "Katja",
+    });
+  });
+  it("looks up the UI language", () => {
+    expect(lookupLanguage(undefined, "de", ["en-US", "de-DE"])).toBe("de-DE");
+    expect(lookupLanguage("en", "de", ["en", "de"])).toBe("en");
+  });
+});

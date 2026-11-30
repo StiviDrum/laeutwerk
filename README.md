@@ -211,6 +211,8 @@ signals:
     players: [media_player.sonos_wohnzimmer]
     volume: 45
     tts: tts.piper               # default: the first TTS entity
+    language: de-DE              # optional, engine default if empty
+    voice: thorsten-high         # optional, voices of the engine (editor: "Stimme")
     text: "Stell endlich die {tonnen} raus!"
     quiet:
       - {from: "22:00", to: "08:00", mode: defer}   # send when the quiet time ends
@@ -271,7 +273,9 @@ knows it. The triggers are only listened to while a reminder is open.
   off is switched off again.
 - **Announcement:** played with `announce: true`, so players that support it
   lower running music and continue afterwards. `volume` is the announcement
-  volume for players that support it (e.g. Sonos).
+  volume for players that support it (e.g. Sonos). Speech service, language
+  and voice are chosen in the editor with Home Assistant's own pickers
+  (`tts`, `language`, `voice`); empty means the engine's default.
 - **Custom action:** any Home Assistant actions; the text variables are
   available as template variables (`{{ tonnen }}`, `{{ reminder_id }}`).
 - **Try it:** `laeutwerk.test_signal` sends one signal immediately (`rule` +
@@ -645,6 +649,13 @@ Zeit- und Nummern-Variablen: `{seit}` (Zeit seit der ersten Erinnerung, z. B.
 und Erinnerungen nach „Später“). Sie werden bei jedem Senden neu berechnet; ein
 wiederholter Push ersetzt den vorherigen, die angezeigte Wartezeit ist also aktuell.
 In einer Überschrift zählt die Karte `{seit}` live weiter (alle 15 s, im Browser).
+
+## Ansage: Sprachdienst, Sprache und Stimme
+
+Im Ansage-Signal wählst du unter „Was passiert“ den **Sprachdienst (TTS)**, die
+**Sprache** und die **Stimme** mit den Auswahlfeldern von Home Assistant. Es
+erscheinen nur Sprachen und Stimmen, die der gewählte Dienst kann; leer bedeutet
+Standard des Dienstes. In YAML: `tts`, `language`, `voice`.
 
 ## Variablen aus anderen Integrationen
 

@@ -1005,3 +1005,36 @@ export function tooEarlyText(result: unknown): string | undefined {
   const text = r?.response?.too_early ?? r?.too_early;
   return typeof text === "string" && text ? text : undefined;
 }
+
+/** Pick the voice-lookup language: explicit choice, else the UI language matched against the engine's. */
+export function lookupLanguage(
+  chosen: string | undefined,
+  uiLanguage: string | undefined,
+  supported: string[],
+): string | undefined {
+  if (chosen) return chosen;
+  if (!uiLanguage) return supported[0];
+  const ui = uiLanguage.toLowerCase();
+  const norm = (x: string) => x.toLowerCase().replace("_", "-");
+  return (
+    supported.find((x) => norm(x) === ui) ??
+    supported.find((x) => norm(x).split("-")[0] === ui.split("-")[0]) ??
+    supported[0]
+  );
+}
+
+/**
+ * Drop language/voice that the (new) engine or language no longer supports.
+ * An empty list means "unknown" (engine lists nothing), so nothing is dropped.
+ */
+export function clearIncompatibleVoice(
+  signal: { language?: string; voice?: string },
+  languages: string[] | undefined,
+  voices: string[] | undefined,
+): { language?: string; voice?: string } {
+  const out = { language: signal.language, voice: signal.voice };
+  if (languages?.length && out.language && !languages.includes(out.language))
+    out.language = undefined;
+  if (voices?.length && out.voice && !voices.includes(out.voice)) out.voice = undefined;
+  return out;
+}
