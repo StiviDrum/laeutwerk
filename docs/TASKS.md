@@ -428,3 +428,5 @@ Etappen (feiner als in der Anweisung):
 - [x] Schnittstelle `laeutwerk_variable_providers` (docs/VARIABLE_PROVIDERS.md), ein Wurf pro Durchlauf, Editor-Vorschläge gruppiert, Gesundheits-Hinweis
 - [x] Erstes Plugin **Randowerk** (~/randowerk, github.com/StiviDrum/randowerk, v0.1.0-beta.2): Wortlisten im Optionen-Dialog, Dienst `randowerk.pick`
 - Offen: Randowerk-Repo ist privat → HACS braucht öffentlich (Stevens Entscheidung). Überschrift/Sensor-Attribute bewusst ohne Plugin-Variablen.
+
+- [x] Release v0.12.0 (2026-12-08): betas 1–7 merged to `main` with Steven's approval, same code as 0.12.0-beta.7

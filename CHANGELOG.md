@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-08
+
+Stable release of the 0.12.0 betas (beta.1 to beta.7), no functional changes
+since 0.12.0-beta.7. Highlights, details in the beta entries below:
+
+- Admin panel "Läutwerk" in the sidebar with rule list, full-width rule
+  editor, YAML view, export and import.
+- Variables from other integrations (e.g. Randowerk), see
+  `docs/VARIABLE_PROVIDERS.md`.
+- Announcement signals: language and voice pickers of the chosen TTS engine.
+
+### Changed
+- Tested against Home Assistant 2026.12.1 (minimum stays 2026.11.0).
+
 ## [0.12.0-beta.7] - 2026-11-30 (beta)
 
 ### Added
