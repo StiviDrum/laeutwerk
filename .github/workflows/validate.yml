@@ -27,7 +27,7 @@ jobs:
           ignore: brands
 
   python:
-    name: python (HA 2026.11)
+    name: python (HA 2026.12)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

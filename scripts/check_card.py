@@ -808,7 +808,7 @@ async def main() -> None:
                     " const prev = ed ? ed.shadowRoot.textContent.replace(/\\s+/g, ' ') : '';"
                     " const i = prev.indexOf('Nächste Treffer');"
                     " return JSON.stringify({missing: txt.includes('light.gibts_nicht'),"
-                    "  keyword: txt.includes('Sperrmüll'), preview: i >= 0 ? prev.slice(i, i + 260) : 'no preview'}) })()"
+                    "  keyword: txt.includes('Sperrmüll'), preview: i >= 0 ? prev.slice(i, i + 400) : 'no preview'}) })()"
                 )
                 print("health + preview:", health)
                 if "Nächste 5 Auslösungen" not in str(
